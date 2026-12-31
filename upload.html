@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Center — xxmrwhitexx</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080d;
+      --surface: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f4f8;
+      --muted: #9aa1b2;
+      --accent: #7c8cff;
+      --green: #34d399;
+      --red: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(124, 140, 255, 0.16), transparent 40%),
+        radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.12), transparent 45%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 16px 60px;
+    }
+
+    .container { max-width: 600px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .back-btn, .logout-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      font-family: inherit;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .logout-btn {
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      margin-bottom: 18px;
+    }
+
+    h1 { font-size: 24px; margin-bottom: 6px; }
+    p.desc { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #d6dae6;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+
+    input[type="text"], input[type="password"], input[type="file"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Inter', 'Cairo', sans-serif;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    .btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      display: none;
+      word-break: break-word;
+    }
+
+    .status.ok {
+      display: block;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+
+    .status.err {
+      display: block;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #a7f3d0;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-btn" href="index.html">← رجوع للموقع</a>
+      <button id="logoutBtn" class="logout-btn hidden" onclick="logout()">تسجيل خروج</button>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginCard" class="card">
+      <h1>تسجيل الدخول 🔐</h1>
+      <p class="desc">ادخل بحسابك على GitHub باستخدام Personal Access Token (بصلاحية <b>repo</b>). بيتحفظ على جهازك بس.</p>
+
+      <label for="tokenInput">GitHub Personal Access Token</label>
+      <input type="password" id="tokenInput" placeholder="ghp_xxxxxxxxxxxx" />
+
+      <label for="repoInput">الريبو (Owner/Repo)</label>
+      <input type="text" id="repoInput" value="ReQuDEV/requarya.github.io" />
+
+      <button class="btn" id="loginBtn" onclick="login()">دخول</button>
+      <div id="loginStatus" class="status"></div>
+    </div>
+
+    <!-- شاشة رفع الملفات -->
+    <div id="uploadCard" class="card hidden">
+      <div class="user-badge" id="userBadge">✅ مسجل الدخول</div>
+      <h1>رفع ملفات للريبو 📤</h1>
+      <p class="desc">اختار أي ملف من موبايلك وهيترفع مباشرة على GitHub في المسار اللي تحدده.</p>
+
+      <label for="fileInput">اختار الملف</label>
+      <input type="file" id="fileInput" />
+
+      <label for="folderInput">المجلد جوه الريبو (اختياري)</label>
+      <input type="text" id="folderInput" value="uploads" placeholder="مثال: uploads أو files" />
+
+      <label for="msgInput">رسالة الـ Commit</label>
+      <input type="text" id="msgInput" value="Upload file from mobile panel" />
+
+      <button class="btn" id="uploadBtn" onclick="uploadFile()">رفع الملف دلوقتي</button>
+      <div id="uploadStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const loginCard = document.getElementById('loginCard');
+    const uploadCard = document.getElementById('uploadCard');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userBadge = document.getElementById('userBadge');
+
+    function showStatus(el, msg, isOk) {
+      el.className = 'status ' + (isOk ? 'ok' : 'err');
+      el.innerHTML = msg;
+    }
+
+    function checkSession() {
+      const token = localStorage.getItem('gh_token');
+      const repo = localStorage.getItem('gh_repo');
+      const user = localStorage.getItem('gh_user');
+      if (token && repo) {
+        loginCard.classList.add('hidden');
+        uploadCard.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        userBadge.textContent = `✅ مسجل كـ ${user || 'GitHub User'} • ${repo}`;
+      }
+    }
+
+    async function login() {
+      const token = document.getElementById('tokenInput').value.trim();
+      const repo = document.getElementById('repoInput').value.trim();
+      const status = document.getElementById('loginStatus');
+      const btn = document.getElementById('loginBtn');
+
+      if (!token || !repo) {
+        return showStatus(status, 'اكتب الـ Token واسم الريبو الأول.', false);
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق...';
+
+      try {
+        const res = await fetch('https://api.github.com/user', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('الـ Token غير صحيح أو منتهي الصلاحية.');
+        const data = await res.json();
+
+        localStorage.setItem('gh_token', token);
+        localStorage.setItem('gh_repo', repo);
+        localStorage.setItem('gh_user', data.login);
+
+        checkSession();
+      } catch (e) {
+        showStatus(status, '❌ ' + e.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'دخول';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('gh_token');
+      localStorage.removeItem('gh_repo');
+      localStorage.removeItem('gh_user');
+      loginCard.classList.remove('hidden');
+      uploadCard.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+      document.getElementById('tokenInput').value = '';
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFile() {
+      const fileInput = document.getElementById('fileInput');
+      const folder = document.getElementById('folderInput').value.trim().replace(/^\/+|\/+$/g, '');
+      const commitMsg = document.getElementById('msgInput').value.trim() || 'Upload file';
+      const status = document.getElementById('uploadStatus');
+      const btn = document.getElementById('uploadBtn');
+
+      if (!fileInput.files.length) {
+        return showStatus(status, 'اختار ملف الأول عشان ترفعه.', false);
+      }
+
+      const token = localStorage.getItem('gh_token');
+      const repo = localStorage.getItem('gh_repo');
+      const file = fileInput.files[0];
+      const path = folder ? `${folder}/${file.name}` : file.name;
+
+      btn.disabled = true;
+      btn.textContent = 'جاري الرفع...';
+
+      try {
+        const content = await fileToBase64(file);
+        const url = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(path).replace(/%2F/g, '/')}`;
+
+        // لو الملف موجود قبل كده، نجيب الـ sha عشان نحدّثه
+        let sha = null;
+        const check = await fetch(url, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (check.ok) {
+          const existing = await check.json();
+          sha = existing.sha;
+        }
+
+        const body = { message: commitMsg, content };
+        if (sha) body.sha = sha;
+
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'فشل رفع الملف.');
+
+        const fileUrl = `https://github.com/${repo}/blob/main/${path}`;
+        showStatus(status, `✅ اترفع بنجاح!<br><a href="${fileUrl}" target="_blank" style="color:#a7f3d0;">افتح الملف على GitHub</a>`, true);
+        fileInput.value = '';
+      } catch (e) {
+        showStatus(status, '❌ ' + e.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'رفع الملف دلوقتي';
+      }
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
